@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="拆迁云社区版 - 面向城市更新、土地整备和拆迁项目的开源资料协同系统">
+  <meta name="keywords" content="拆迁管理,城市更新,土地整备,棚户区改造,项目管理,开源">
+  <title>拆迁云社区版 - 开源拆迁项目资料协同系统</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5a8e;
+      --accent: #2563eb;
+      --accent-light: #3b82f6;
+      --gold: #d97706;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #334155;
+      --text-light: #64748b;
+      --text-heading: #0f172a;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,.07), 0 4px 10px rgba(0,0,0,.04);
+      --gradient: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #1e40af 100%);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar .brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar .brand .icon {
+      width: 32px; height: 32px;
+      background: var(--gradient);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--text); font-size: 15px;
+      font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent); color: #fff !important;
+      padding: 8px 20px; border-radius: 8px;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--primary-light) !important; color: #fff !important; }
+
+    /* Hero */
+    .hero {
+      padding: 140px 0 80px;
+      text-align: center;
+      background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 100%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--text-heading);
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero .subtitle {
+      font-size: 18px;
+      color: var(--text-light);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 10px;
+      font-size: 16px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 4px 14px rgba(37,99,235,.35);
+    }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .btn-outline {
+      background: #fff; color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-large { padding: 16px 40px; font-size: 17px; }
+
+    /* Stats */
+    .stats { padding: 40px 0 80px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: 800px; margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-card .number {
+      font-size: 36px; font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-card .label { font-size: 14px; color: var(--text-light); margin-top: 4px; }
+
+    /* Sections */
+    .section { padding: 80px 0; }
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header h2 {
+      font-size: 32px; font-weight: 700; color: var(--text-heading); margin-bottom: 12px;
+    }
+    .section-header p { font-size: 16px; color: var(--text-light); max-width: 500px; margin: 0 auto; }
+
+    /* Features */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .feature-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px 24px;
+      transition: all .2s; box-shadow: var(--shadow);
+    }
+    .feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .feature-card .icon {
+      width: 48px; height: 48px;
+      background: #eff6ff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 17px; font-weight: 700; color: var(--text-heading); margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--text-light); line-height: 1.6; }
+
+    /* Version Table */
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%; border-collapse: collapse;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 16px 20px; text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+    th {
+      background: #f1f5f9; font-weight: 700;
+      color: var(--text-heading); font-size: 14px;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    th:first-child { text-align: left; }
+    td:first-child { text-align: left; font-weight: 500; }
+    td .check { color: #16a34a; font-weight: 700; }
+    td .cross { color: #cbd5e1; font-weight: 400; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .table-note {
+      text-align: center; margin-top: 16px;
+      font-size: 13px; color: var(--text-light);
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--gradient);
+      padding: 80px 0;
+      text-align: center;
+      color: #fff;
+    }
+    .cta-section h2 {
+      font-size: 32px; font-weight: 700; margin-bottom: 12px;
+    }
+    .cta-section p {
+      font-size: 17px; opacity: .9; max-width: 550px; margin: 0 auto 36px;
+    }
+    .cta-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-white {
+      background: #fff; color: var(--accent);
+      padding: 16px 40px; border-radius: 10px;
+      font-size: 16px; font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,.15);
+      transition: all .2s;
+    }
+    .btn-white:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+    .btn-ghost {
+      color: #fff; border: 2px solid rgba(255,255,255,.4);
+      padding: 14px 36px; border-radius: 10px;
+      font-size: 16px; font-weight: 600;
+      transition: all .2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+
+    /* Footer */
+    .footer {
+      padding: 48px 0 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-light);
+      font-size: 14px;
+    }
+    .footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .footer-links a { color: var(--text-light); font-size: 14px; }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 32px; }
+      .hero .subtitle { font-size: 16px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .section { padding: 56px 0; }
+      .hero { padding: 100px 0 56px; }
+      th, td { padding: 12px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="#" class="brand">
+    <div class="icon">拆</div>
+    拆迁云
+  </a>
+  <div class="nav-links">
+    <a href="#features">功能</a>
+    <a href="#demo">演示</a>
+    <a href="#versions">版本</a>
+    <a href="https://github.com/ldkong2077/renewal-flow" target="_blank">GitHub</a>
+    <a href="https://github.com/ldkong2077/renewal-flow/blob/main/DEMO_GUIDE.md" class="nav-cta" target="_blank">演示指南</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">AGPL-3.0 开源社区版</div>
+    <h1>城市更新与土地整备的<br><span>开源资料协同系统</span></h1>
+    <p class="subtitle">
+      覆盖项目、物业、业主、协议、测绘、谈判、地图和操作日志。
+      适合学习、演示、小团队基础台账管理，也可作为专业版私有化交付前的公开展示入口。
+    </p>
+    <div class="hero-actions">
+      <a href="https://github.com/ldkong2077/renewal-flow" class="btn btn-primary btn-large" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+        GitHub 开源版
+      </a>
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/DEMO_GUIDE.md" class="btn btn-outline btn-large" target="_blank">查看演示路线</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number">8</div>
+        <div class="label">基础业务模块</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">15min</div>
+        <div class="label">可完成一次基础演示</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">Open</div>
+        <div class="label">源码开放，便于学习和二次开发</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <h2>核心功能</h2>
+      <p>社区版聚焦基础资料协同，先把可展示、可运行、可理解做好</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">项</div>
+        <h3>项目管理</h3>
+        <p>项目创建、成员管理、角色权限、状态跟踪。支持多项目并行管理，团队成员协作。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">物</div>
+        <h3>物业台账</h3>
+        <p>物业登记、Excel 批量导入、分类筛选、状态管理。支持建筑面积、结构类型、用途等字段。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">主</div>
+        <h3>业主管理</h3>
+        <p>业主信息登记、关联物业、联系方式管理。支持一户多房、一房多户等复杂关系。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">协</div>
+        <h3>协议管理</h3>
+        <p>协议登记、状态跟踪、签署留痕。专业版可继续扩展补偿标准、审批流和自动计算。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">测</div>
+        <h3>测绘与谈判</h3>
+        <p>记录测绘编号、测绘结果、谈判过程、跟进计划，便于项目组追踪现场进度。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">图</div>
+        <h3>地图与日志</h3>
+        <p>查看物业位置和状态分布，操作日志记录关键动作，便于演示基础审计能力。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo -->
+<section class="section" id="demo">
+  <div class="container">
+    <div class="section-header">
+      <h2>推荐演示路线</h2>
+      <p>使用内置演示数据，快速讲清系统能解决什么问题</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">1</div>
+        <h3>准备演示数据</h3>
+        <p>执行 npm run db:seed 后，系统会重建演示租户、项目、物业、业主、协议、测绘、谈判和日志。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">2</div>
+        <h3>跑通基础链路</h3>
+        <p>按项目、物业、业主、协议、测绘、谈判、地图、日志的顺序展示，不上传真实敏感资料。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">3</div>
+        <h3>说明升级方向</h3>
+        <p>社区版用于开源展示和验证兴趣；专业版围绕补偿标准、审批、放款、报表和私有化交付增强。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Version Comparison -->
+<section class="section" id="versions">
+  <div class="container">
+    <div class="section-header">
+      <h2>版本对比</h2>
+      <p>社区版保持开源可用，专业能力按真实需求逐步增强</p>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>功能模块</th>
+            <th>社区版</th>
+            <th>专业版</th>
+            <th>企业版</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>项目管理 / 物业台账 / 业主管理</td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>协议管理 / 测绘记录 / 谈判记录</td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>地图/位置分布</td>
+            <td><span class="check">✔</span> 基础</td>
+            <td>规划增强</td>
+            <td><span class="check">✔</span> + 3D/GIS</td>
+          </tr>
+          <tr>
+            <td>补偿标准 / 放款 / 审批</td>
+            <td><span class="cross">━</span></td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>基础报表导出</td>
+            <td><span class="cross">━</span></td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>电子签章 / OCR 识别</td>
+            <td><span class="cross">━</span></td>
+            <td>规划中</td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>SSO / LDAP / 多组织管理</td>
+            <td><span class="cross">━</span></td>
+            <td><span class="cross">━</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>私有化部署</td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+            <td><span class="check">✔</span></td>
+          </tr>
+          <tr>
+            <td>技术支持</td>
+            <td>社区论坛</td>
+            <td>按项目交付</td>
+            <td>专属顾问</td>
+          </tr>
+          <tr>
+            <td>授权方式</td>
+            <td>AGPL-3.0</td>
+            <td>商业许可</td>
+            <td>商业许可</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      详细功能对比请查看
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/FEATURE_COMPARISON.md" target="_blank">完整功能对比表 →</a>
+    </p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="container">
+    <h2>先用开源版展示和验证需求</h2>
+    <p>
+      当前最适合先部署社区版做公开展示。等有明确客户线索后，再围绕补偿标准、审批、放款、报表和私有化交付完善专业版。
+    </p>
+    <div class="cta-actions">
+      <a href="https://github.com/ldkong2077/renewal-flow" class="btn-white" target="_blank">查看 GitHub 项目</a>
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/DEMO_GUIDE.md" class="btn-ghost" target="_blank">阅读演示指南</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-links">
+      <a href="https://github.com/ldkong2077/renewal-flow" target="_blank">GitHub</a>
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/FEATURE_COMPARISON.md" target="_blank">版本对比</a>
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/LICENSE" target="_blank">许可证</a>
+      <a href="https://github.com/ldkong2077/renewal-flow/blob/main/ROADMAP.md" target="_blank">路线图</a>
+    </div>
+    <p>© 2026 拆迁云社区版 | 城市更新 · 土地整备 · 棚户区改造 · 利益统筹</p>
+  </div>
+</footer>
+
+</body>
+</html>

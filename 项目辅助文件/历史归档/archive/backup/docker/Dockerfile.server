@@ -1,0 +1,33 @@
+# 后端 Dockerfile
+FROM node:18-alpine
+
+# 创建非 root 用户
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001 -G nodejs
+
+WORKDIR /app
+
+# 安装依赖：wget 和 openssl（Prisma 需要）
+RUN apk add --no-cache wget openssl
+
+# 安装依赖
+COPY server/package*.json ./
+RUN npm ci --only=production
+
+# 复制源代码
+COPY server/ ./
+
+# 生成 Prisma Client
+RUN npx prisma generate
+
+# 创建上传目录并设置权限
+RUN mkdir -p /app/uploads && chown -R nodejs:nodejs /app
+
+# 切换到非 root 用户
+USER nodejs
+
+# 暴露端口
+EXPOSE 3000
+
+# 启动命令：数据库迁移 + 种子数据 + 启动服务
+CMD ["sh", "-c", "npx prisma migrate deploy && node prisma/seed.js && node src/index.js"]
