@@ -1,0 +1,12 @@
+.DS_Store
+.workbuddy/
+_private_*/
+参考资料/
+commercial-version/
+node_modules/
+__pycache__/
+.env
+venv/
+*.pyc
+.aide/
+package-lock.json
